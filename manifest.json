@@ -1,4 +1,4 @@
-// manifest.json
+# manifest.json
 {
   "manifest_version": 2,
   "name": "CyllyNet",
@@ -12,53 +12,4 @@
     "js": ["content.js"]
   }],
   "permissions": ["tabs", "cookies", "storage", "notifications"]
-}
-
-// content.js
-setInterval(() => {
-  const balance = +document.querySelector('.wallet-balance')?.innerText.replace(/[^0-9.]/g, '') || 0;
-  const bet = +document.querySelector('.bet-input')?.value || 0;
-  const result = document.querySelector('.win') ? 'win' : 'loss';
-  const now = Date.now();
-  browser.runtime.sendMessage({action: 'log', data: {balance, bet, result, time: now}});
-}, 5000);
-
-// background.js
-let history = []; // last 50 spins
-let heatherNet = null; // model placeholder
-
-function loadModel() {
-  fetch('https://heather.glitch.me/weights.bin')
-    .then(r => r.arrayBuffer())
-    .then(buffer => {
-      heatherNet = { predict: () => Math.random() > 0.3 ? 'BLOCK' : 'GO' }; // dummy AI
-    });
-}
-loadModel();
-
-browser.runtime.onMessage.addListener(msg => {
-  if (msg.action === 'log') {
-    history.push(msg.data);
-    if (history.length > 50) history.shift();
-  }
-});
-
-// Tilt detector
-setInterval(() => {
-  if (!history.length) return;
-  const last = history[history.length-1];
-  const prev = history[history.length-2];
-  const betJump = prev && last.bet > prev.bet * 2;
-  const speed = history.filter(e => last.time - e.time < 10000).length >= 6; // 6 spins in 10s
-  const wins = history.filter(e => e.result === 'win').length >= 4;
-  if (wins && betJump && speed) {
-    browser.tabs.query({url: '*://stake.com/*'}, tabs => {
-      tabs.forEach(t => browser.tabs.remove(t.id));
-      sendTelegram(`CASCADE BLOCK: Saved $${last.bet}`);
-    });
-  }
-}, 2000);
-
-function sendTelegram(text) {
-  fetch(`https://api.telegram.org/botYOURTOKEN/sendMessage?chat_id=YOURID&text=${text}`);
 }

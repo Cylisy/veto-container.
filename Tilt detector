@@ -1,0 +1,18 @@
+setInterval(() => {
+  if (!history.length) return;
+  const last = history[history.length-1];
+  const prev = history[history.length-2];
+  const betJump = prev && last.bet > prev.bet * 2;
+  const speed = history.filter(e => last.time - e.time < 10000).length >= 6; // 6 spins in 10s
+  const wins = history.filter(e => e.result === 'win').length >= 4;
+  if (wins && betJump && speed) {
+    browser.tabs.query({url: '*://stake.com/*'}, tabs => {
+      tabs.forEach(t => browser.tabs.remove(t.id));
+      sendTelegram(`CASCADE BLOCK: Saved $${last.bet}`);
+    });
+  }
+}, 2000);
+
+function sendTelegram(text) {
+  fetch(`https://api.telegram.org/botYOURTOKEN/sendMessage?chat_id=YOURID&text=${text}`);
+}

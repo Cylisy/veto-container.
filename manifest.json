@@ -1,7 +1,7 @@
 // manifest.json
 {
   "manifest_version": 2,
-  "name": "HeatherNet",
+  "name": "CyllyNet",
   "version": "1.0",
   "background": {
     "scripts": ["background.js"],
